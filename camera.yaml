@@ -1,0 +1,39 @@
+schema_version: 1
+
+camera:
+  id: main_camera
+  frame_id: camera_optical
+
+source:
+  type: v4l2
+  device: /dev/video0
+
+capture:
+  width: 1280
+  height: 720
+  fps: 30
+  pixel_format: MJPG
+  strict_mode: true
+
+image:
+  encoding: mono8
+  geometry: distorted
+
+controls:
+  focus:
+    mode: auto
+  exposure:
+    mode: auto
+  white_balance:
+    mode: auto
+  power_line_frequency_hz: 50
+
+calibration:
+  status: uncalibrated
+  id: null
+  image_width: null
+  image_height: null
+  camera_model: null
+  distortion_model: null
+  intrinsics: null
+  distortion_coefficients: null
