@@ -1,0 +1,9 @@
+[
+  {
+    "label": "Debug SLAM demo (GDB)",
+    "adapter": "GDB",
+    "request": "launch",
+    "program": "$ZED_WORKTREE_ROOT/build/debug/slam_demo",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  }
+]

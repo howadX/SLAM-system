@@ -1,0 +1,7 @@
+[
+  {"label":"CMake: configure and build (debug)","command":"cmake --preset debug && cmake --build --preset debug","cwd":"$ZED_WORKTREE_ROOT"},
+  {"label":"CMake: test (debug)","command":"ctest --preset debug","cwd":"$ZED_WORKTREE_ROOT"},
+  {"label":"CMake: ASan/UBSan","command":"cmake --preset asan && cmake --build --preset asan && ctest --preset asan","cwd":"$ZED_WORKTREE_ROOT"},
+  {"label":"CMake: TSan","command":"cmake --preset tsan && cmake --build --preset tsan && ctest --preset tsan","cwd":"$ZED_WORKTREE_ROOT"},
+  {"label":"CMake: profile build","command":"cmake --preset profile && cmake --build --preset profile","cwd":"$ZED_WORKTREE_ROOT"}
+]

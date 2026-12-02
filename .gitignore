@@ -1,0 +1,10 @@
+/build/
+/ros2_ws/build/
+/ros2_ws/install/
+/ros2_ws/log/
+/compile_commands.json
+/graphify-out
+AGENTS.md
+/.clangd
+callgrind.out.*
+perf.data*

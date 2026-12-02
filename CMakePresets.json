@@ -1,0 +1,18 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {"name":"debug","generator":"Ninja","binaryDir":"${sourceDir}/build/debug","cacheVariables":{"CMAKE_BUILD_TYPE":"Debug","CMAKE_EXPORT_COMPILE_COMMANDS":"ON"}},
+    {"name":"asan","inherits":"debug","binaryDir":"${sourceDir}/build/asan","cacheVariables":{"SLAM_ASAN_UBSAN":"ON"}},
+    {"name":"tsan","inherits":"debug","binaryDir":"${sourceDir}/build/tsan","cacheVariables":{"SLAM_TSAN":"ON"}},
+    {"name":"profile","inherits":"debug","binaryDir":"${sourceDir}/build/profile","cacheVariables":{"CMAKE_BUILD_TYPE":"RelWithDebInfo","CMAKE_CXX_FLAGS_RELWITHDEBINFO":"-O2 -g -DNDEBUG -fno-omit-frame-pointer"}}
+  ],
+  "buildPresets": [
+    {"name":"debug","configurePreset":"debug"}, {"name":"asan","configurePreset":"asan"},
+    {"name":"tsan","configurePreset":"tsan"}, {"name":"profile","configurePreset":"profile"}
+  ],
+  "testPresets": [
+    {"name":"debug","configurePreset":"debug","output":{"outputOnFailure":true},"execution":{"noTestsAction":"error"}},
+    {"name":"asan","configurePreset":"asan","output":{"outputOnFailure":true},"execution":{"noTestsAction":"error"}},
+    {"name":"tsan","configurePreset":"tsan","output":{"outputOnFailure":true},"execution":{"noTestsAction":"error"}}
+  ]
+}
