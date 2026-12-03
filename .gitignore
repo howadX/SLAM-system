@@ -11,3 +11,4 @@ perf.data*
 
 /ros2_ws/src/kinect_ros2/
 /third_party/
+/data/rtabmap/

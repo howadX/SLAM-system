@@ -13,6 +13,9 @@ if [[ ! -d "$third/ORB_SLAM3/.git" ]]; then
 fi
 if git -C "$third/ORB_SLAM3" apply --check "$root/ros2_ws/patches/orb_slam3-cxx17.patch" 2>/dev/null; then
   git -C "$third/ORB_SLAM3" apply "$root/ros2_ws/patches/orb_slam3-cxx17.patch"
+elif ! git -C "$third/ORB_SLAM3" apply --reverse --check "$root/ros2_ws/patches/orb_slam3-cxx17.patch" 2>/dev/null; then
+  echo "ORB-SLAM3 patch is not fully applied; check the checkout before building." >&2
+  exit 1
 fi
 cmake -S "$third/Pangolin" -B "$third/Pangolin/build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$third/local" -DBUILD_EXAMPLES=OFF -DBUILD_TOOLS=OFF -DBUILD_PANGOLIN_PYTHON=OFF
 cmake --build "$third/Pangolin/build" -j2

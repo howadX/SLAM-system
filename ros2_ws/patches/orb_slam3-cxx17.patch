@@ -2,25 +2,37 @@ diff --git i/CMakeLists.txt w/CMakeLists.txt
 index 016e743..833e184 100644
 --- i/CMakeLists.txt
 +++ w/CMakeLists.txt
-@@ -17,7 +17,7 @@ include(CheckCXXCompilerFlag)
- CHECK_CXX_COMPILER_FLAG("-std=c++11" COMPILER_SUPPORTS_CXX11)
- CHECK_CXX_COMPILER_FLAG("-std=c++0x" COMPILER_SUPPORTS_CXX0X)
+@@ -19,3 +19,3 @@ CHECK_CXX_COMPILER_FLAG("-std=c++0x" COMPILER_SUPPORTS_CXX0X)
  if(COMPILER_SUPPORTS_CXX11)
 -   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11")
 +   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++17")
     add_definitions(-DCOMPILEDWITHC11)
-    message(STATUS "Using flag -std=c++11.")
- elseif(COMPILER_SUPPORTS_CXX0X)
 diff --git i/include/LoopClosing.h w/include/LoopClosing.h
 index c9ccb26..7b6bfe0 100644
 --- i/include/LoopClosing.h
 +++ w/include/LoopClosing.h
-@@ -223,7 +223,7 @@ protected:
-     bool mbFixScale;
- 
+@@ -225,3 +225,3 @@ protected:
  
 -    bool mnFullBAIdx;
 +    int mnFullBAIdx;
  
- 
- 
+diff --git i/include/System.h w/include/System.h
+index 872c86e..3260517 100644
+--- i/include/System.h
++++ w/include/System.h
+@@ -177,2 +177,15 @@ public:
+     std::vector<MapPoint*> GetTrackedMapPoints();
++    unsigned long GetCurrentMapId() { return mpAtlas->GetCurrentMap()->GetId(); }
++    // Snapshot the active map from the tracking thread after TrackRGBD.
++    // Coordinates may change concurrently during local mapping or loop closure.
++    std::pair<unsigned long, std::vector<Eigen::Vector3f>> GetCurrentMapPointSnapshot() {
++        Map* map = mpAtlas->GetCurrentMap();
++        std::vector<Eigen::Vector3f> positions;
++        const auto points = map->GetAllMapPoints();
++        positions.reserve(points.size());
++        for (auto* point : points) {
++            if (point && !point->isBad()) positions.push_back(point->GetWorldPos());
++        }
++        return {map->GetId(), std::move(positions)};
++    }
+     std::vector<cv::KeyPoint> GetTrackedKeyPointsUn();
