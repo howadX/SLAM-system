@@ -1,0 +1,5 @@
+repositories:
+  kinect_ros2:
+    type: git
+    url: https://github.com/fadlio/kinect_ros2.git
+    version: f1aafcfb36cae1f07f1a4654ebd3b70fb3b706db

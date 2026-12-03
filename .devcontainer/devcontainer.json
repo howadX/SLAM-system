@@ -1,9 +1,31 @@
 {
   "name": "SLAM-system Jazzy C++",
-  "build": {"dockerfile": "Dockerfile", "context": ".."},
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
   "workspaceFolder": "/workspaces/SLAM-system",
   "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/SLAM-system,type=bind",
   "remoteUser": "dev",
   "updateRemoteUserUID": true,
-  "containerEnv": {"ROS_DOMAIN_ID": "42"}
+  "runArgs": [
+    "--device=/dev/bus/usb/001/035",
+    "--device=/dev/bus/usb/001/036",
+    "--device=/dev/bus/usb/001/037",
+    "--group-add=983",
+    "--gpus",
+    "all"
+  ],
+  "mounts": [
+    "source=${localEnv:XDG_RUNTIME_DIR}/${localEnv:WAYLAND_DISPLAY},target=/tmp/host-wayland,type=bind",
+    "source=/tmp/.X11-unix/X0,target=/tmp/.X11-unix/X0,type=bind"
+  ],
+  "containerEnv": {
+    "ROS_DOMAIN_ID": "42",
+    "WAYLAND_DISPLAY": "/tmp/host-wayland",
+    "XDG_RUNTIME_DIR": "/tmp/zed-runtime",
+    "QT_QPA_PLATFORM": "wayland",
+    "DISPLAY": "${localEnv:DISPLAY}",
+    "NVIDIA_DRIVER_CAPABILITIES": "compute,utility,graphics,display"
+  }
 }

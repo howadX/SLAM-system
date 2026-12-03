@@ -1,0 +1,97 @@
+diff --git i/CMakeLists.txt w/CMakeLists.txt
+index dd2b418..1e898ff 100644
+--- i/CMakeLists.txt
++++ w/CMakeLists.txt
+@@ -14,7 +14,8 @@ find_package(ament_index_cpp REQUIRED)
+ find_package(rclcpp REQUIRED)
+ # find_package(Threads REQUIRED)
+ 
+-find_package(libfreenect REQUIRED)
++find_package(PkgConfig REQUIRED)
++pkg_check_modules(FREENECT REQUIRED IMPORTED_TARGET libfreenect)
+ find_package(OpenCV REQUIRED)
+ 
+ find_package(sensor_msgs REQUIRED)
+@@ -38,7 +39,7 @@ ament_target_dependencies(kinect_ros2_component
+   image_transport
+   OpenCV)
+ target_link_libraries(kinect_ros2_component
+-  freenect)
++  PkgConfig::FREENECT)
+ rclcpp_components_register_nodes(kinect_ros2_component "kinect_ros2::KinectRosComponent")
+ 
+ add_executable(kinect_ros2_node
+diff --git i/include/kinect_ros2/kinect_ros2_component.hpp w/include/kinect_ros2/kinect_ros2_component.hpp
+index 3a9f234..d1e460a 100644
+--- i/include/kinect_ros2/kinect_ros2_component.hpp
++++ w/include/kinect_ros2/kinect_ros2_component.hpp
+@@ -3,13 +3,13 @@
+ 
+ extern "C"
+ {
+-  #include "libfreenect/libfreenect.h"
++  #include "libfreenect.h"
+ }
+ #include "rclcpp/rclcpp.hpp"
+ #include "camera_info_manager/camera_info_manager.hpp"
+ #include "image_transport/image_transport.hpp"
+ #include "sensor_msgs/msg/camera_info.hpp"
+-#include "cv_bridge/cv_bridge.h"
++#include "cv_bridge/cv_bridge.hpp"
+ 
+ namespace kinect_ros2
+ {
+diff --git i/src/kinect_ros2_component.cpp w/src/kinect_ros2_component.cpp
+index 5ce32de..3222eb5 100644
+--- i/src/kinect_ros2_component.cpp
++++ w/src/kinect_ros2_component.cpp
+@@ -26,9 +26,10 @@ KinectRosComponent::KinectRosComponent(const rclcpp::NodeOptions & options)
+     this, "kinect",
+     "file://" + pkg_share + "/cfg/calibration_depth.yaml");
+ 
++  const auto rgb_calibration_url = declare_parameter<std::string>(
++    "rgb_calibration_url", "file://" + pkg_share + "/cfg/calibration_rgb.yaml");
+   rgb_info_manager_ = std::make_shared<camera_info_manager::CameraInfoManager>(
+-    this, "kinect",
+-    "file://" + pkg_share + "/cfg/calibration_rgb.yaml");
++    this, "kinect", rgb_calibration_url);
+ 
+   rgb_info_ = rgb_info_manager_->getCameraInfo();
+   rgb_info_.header.frame_id = "kinect_rgb";
+@@ -67,7 +68,7 @@ KinectRosComponent::KinectRosComponent(const rclcpp::NodeOptions & options)
+     freenect_set_depth_mode(
+     fn_dev_, freenect_find_depth_mode(
+       FREENECT_RESOLUTION_MEDIUM,
+-      FREENECT_DEPTH_MM));
++      FREENECT_DEPTH_REGISTERED));
+   if (ret < 0) {
+     freenect_shutdown(fn_ctx_);
+     RCLCPP_ERROR(get_logger(), "FREENECT - ERROR SET DEPTH");
+@@ -138,11 +139,12 @@ void KinectRosComponent::timer_callback()
+ {
+   freenect_process_events(fn_ctx_);
+   auto header = std_msgs::msg::Header();
+-  header.frame_id = "kinect_depth";
++  header.frame_id = "kinect_rgb";
+ 
+   auto stamp = now();
+   header.stamp = stamp;
+-  depth_info_.header.stamp = stamp;
++  depth_info_ = rgb_info_manager_->getCameraInfo();
++  depth_info_.header = header;
+ 
+   if (_depth_flag) {
+     //convert 16bit to 8bit mono
+@@ -158,7 +160,11 @@ void KinectRosComponent::timer_callback()
+   }
+ 
+   if (_rgb_flag) {
+-    auto msg = cv_bridge::CvImage(std_msgs::msg::Header(), "rgb8", _rgb_image).toImageMsg();
++    auto rgb_header = header;
++    rgb_header.frame_id = "kinect_rgb";
++    rgb_info_ = rgb_info_manager_->getCameraInfo();
++    rgb_info_.header = rgb_header;
++    auto msg = cv_bridge::CvImage(rgb_header, "rgb8", _rgb_image).toImageMsg();
+     rgb_pub_.publish(*msg, rgb_info_);
+ 
+     // cv::imshow("RGB", _rgb_image);
